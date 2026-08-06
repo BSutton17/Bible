@@ -1,0 +1,43 @@
+# Netlify hosts the front end. The API is deployed separately.
+#
+# It has to be: generating a chapter takes 60-90 seconds and the queue keeps
+# state between requests, which is more than a serverless function is for.
+# Render, Railway, and Fly all run `apps/api` unchanged on a free tier.
+#
+# BEFORE THE FIRST DEPLOY, replace the API host in the /api/* redirect below.
+# Proxying through Netlify rather than calling the API host directly keeps the
+# browser on one origin, which means no CORS and no VITE_API_BASE_URL to set.
+
+[build]
+  command = "npm run build --workspace=@bible/web"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Must come first: without it the SPA fallback below would swallow /api/*
+# and every request would return index.html with a 200.
+[[redirects]]
+  from = "/api/*"
+  to = "https://REPLACE-ME.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# Client-side routing: every other path serves the app.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Hashed filenames, so these can be cached indefinitely.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

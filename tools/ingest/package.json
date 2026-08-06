@@ -1,0 +1,16 @@
+{
+  "name": "@bible/ingest",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "ingest": "tsx src/index.ts",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@bible/shared": "*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  }
+}

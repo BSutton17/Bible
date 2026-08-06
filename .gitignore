@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Ingested Scripture text (regenerate with `npm run ingest`).
+# Public-domain, but large and fully reproducible, so it stays out of git.
+data/bible/
+
+# Generated AI output captured during local prompt iteration
+data/generated/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Logs
+*.log
+npm-debug.log*

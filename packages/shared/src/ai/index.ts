@@ -1,0 +1,30 @@
+export {
+  ChapterCompanionSchema,
+  COMPANION_SCHEMA_VERSION,
+  CROSS_REFERENCE_RELATIONSHIPS,
+  DEBATE_LEVELS,
+  OBJECT_KINDS,
+  SECTION_PACES,
+  TIMELINE_CATEGORIES,
+  type ChapterCompanion,
+  type CharacterIntro,
+  type CompanionSection,
+  type CrossReference,
+  type DebateLevel,
+  type DebateNote,
+  type InlineQuote,
+  type KeyVerse,
+  type LocationIntro,
+  type ObjectIntro,
+  type StoredCompanion,
+  type TimelineCandidate,
+} from './chapterCompanion.js';
+
+export {
+  toRepairInstructions,
+  validateChapterCompanion,
+  type IssueSeverity,
+  type ValidationContext,
+  type ValidationIssue,
+  type ValidationResult,
+} from './validate.js';
