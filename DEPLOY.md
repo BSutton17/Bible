@@ -16,9 +16,21 @@ three. Anywhere that runs a normal Node process works unchanged.
 
 Deploy `apps/api` with:
 
+- **Root Directory:** *blank* — npm workspaces install from the repo root
 - **Build:** `npm install`
 - **Start:** `npm run start --workspace=@bible/api`
 - **Health check:** `/health`
+
+**The build command must be exactly `npm install`.** Most hosts default to
+`npm install; npm run build`, which builds every workspace — including the web
+app, which the API does not need and which will fail here. There is nothing to
+compile: the server runs TypeScript directly through `tsx`.
+
+That is also why `tsx` is a runtime dependency of `@bible/api` rather than a dev
+one. With `NODE_ENV=production` set, npm skips devDependencies entirely, so
+anything the server actually needs to boot has to be a real dependency. A
+devDependency that the start command depends on produces a build that passes and
+a process that will not start.
 
 Environment variables:
 
