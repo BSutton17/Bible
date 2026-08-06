@@ -53,6 +53,25 @@ await app.register(cors, {
 
 app.get('/health', () => ({ status: 'ok' }));
 
+/**
+ * A directory at the root.
+ *
+ * Anyone who opens the API host directly — and someone always does — should
+ * find out what this is rather than a bare 404 that reads like an outage.
+ */
+app.get('/', () => ({
+  service: 'Bible Companion API',
+  status: 'ok',
+  endpoints: {
+    books: '/api/books',
+    chapter: '/api/chapters/:bookId/:chapter',
+    companion: '/api/companions/:bookId/:chapter',
+    companionStatus: '/api/companions/:bookId/:chapter/status',
+    health: '/health',
+  },
+  example: '/api/chapters/genesis/1',
+}));
+
 app.get('/api/books', () =>
   BOOKS.map((book) => ({
     id: book.id,
