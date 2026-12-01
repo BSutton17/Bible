@@ -10,7 +10,8 @@
     "generate": "tsx src/cli/generate.ts",
     "push:scripture": "tsx src/cli/pushScripture.ts",
     "db:check": "tsx src/cli/dbCheck.ts",
-    "openai:check": "tsx src/cli/openaiCheck.ts"
+    "openai:check": "tsx src/cli/openaiCheck.ts",
+    "style-eval": "tsx src/cli/styleEval/main.ts"
   },
   "dependencies": {
     "@bible/shared": "*",
