@@ -2,7 +2,12 @@ import { BOOKS, DEFAULT_TRANSLATION_ID, getVerseCount, isBookId } from '@bible/s
 import cors from '@fastify/cors';
 import Fastify from 'fastify';
 
+import cookie from '@fastify/cookie';
+
 import { CompanionService } from './ai/generateCompanion.js';
+import { registerAuthRoutes } from './auth/routes.js';
+import { registerSavedRoutes } from './saved/routes.js';
+import { ensureSavedVerseIndexes } from './saved/store.js';
 import { GenerationQueue, STAGE_MESSAGE, type Job } from './ai/generationQueue.js';
 import { getConfig } from './config.js';
 import { closeMongo, ensureIndexes, isMongoConfigured } from './db/mongo.js';
@@ -44,12 +49,20 @@ const generationAllowed = config.ALLOW_GENERATION || config.NODE_ENV === 'develo
 
 // In production only the configured front-end origins may call the API. In
 // development anything goes, because the Vite proxy already makes it one origin.
+//
+// credentials:true is required for the session cookie to survive a cross-origin
+// call, and it is precisely why the allowed origins must be an explicit list
+// rather than a wildcard — a permissive origin plus credentials would let any
+// site on the internet act as a signed-in reader.
 await app.register(cors, {
   origin:
     config.NODE_ENV === 'production'
       ? (config.CORS_ORIGINS?.split(',').map((origin) => origin.trim()) ?? false)
       : true,
+  credentials: true,
 });
+
+await app.register(cookie);
 
 app.get('/health', () => ({ status: 'ok' }));
 
@@ -205,8 +218,12 @@ app.post<{ Params: ChapterParams; Querystring: TranslationQuery }>(
 // Indexes are created at boot rather than by a migration step: they are
 // idempotent, and a deploy that forgets to run migrations should not quietly
 // degrade every query to a collection scan.
+registerAuthRoutes(app);
+registerSavedRoutes(app, chapters);
+
 if (isMongoConfigured()) {
   await ensureIndexes();
+  await ensureSavedVerseIndexes();
 }
 
 // Close the pool on shutdown so Atlas reclaims connections immediately instead
