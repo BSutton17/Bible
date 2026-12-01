@@ -1,6 +1,7 @@
 import type { Chapter } from '@bible/shared';
 import { useEffect, useRef } from 'react';
 
+import { SaveBar } from './SaveBar';
 import type { VerseRange } from './types';
 
 /**
@@ -41,6 +42,16 @@ export function ScripturePane({
         </h2>
         <span className="pane__badge">{chapter.translationId.toUpperCase()}</span>
       </div>
+
+      {/* Only while a passage is selected, so it never sits in the way of reading. */}
+      {activeRange && (
+        <SaveBar
+          bookId={chapter.bookId}
+          bookName={chapter.bookName}
+          chapter={chapter.chapter}
+          range={activeRange}
+        />
+      )}
 
       <div className="scripture">
         {chapter.verses.map((verse) => {

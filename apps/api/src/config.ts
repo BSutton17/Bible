@@ -67,6 +67,17 @@ const EnvSchema = z.object({
 
   /** Comma-separated origins allowed in production, e.g. a Netlify domain. */
   CORS_ORIGINS: z.string().optional(),
+
+  /** Google OAuth client id. Sign-in is disabled until this is set. */
+  GOOGLE_CLIENT_ID: z.string().optional(),
+
+  /**
+   * Secret for signing session cookies. Anyone who learns this can mint a
+   * session for any account, so it belongs in the host's secret storage and
+   * nowhere else. Rotating it signs everyone out, which is the correct
+   * behaviour if it ever leaks.
+   */
+  SESSION_SECRET: z.string().optional(),
 });
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');

@@ -28,3 +28,9 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Reference transcripts used to study narration style. Copyrighted; never commit.
+Oversimplified.txt
+
+# Style-evaluation harness output (derived from the copyrighted transcripts).
+data/style-eval/

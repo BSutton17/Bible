@@ -1,4 +1,12 @@
-import type { BookId, Chapter, ChapterCompanion, Testament } from '@bible/shared';
+import type {
+  BookId,
+  Chapter,
+  ChapterCompanion,
+  SaveVerseInput,
+  SavedVerse,
+  Testament,
+  User,
+} from '@bible/shared';
 
 /**
  * The API client.
@@ -52,7 +60,12 @@ function url(path: string): string {
 async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(url(path), { signal, headers: { accept: 'application/json' } });
+    response = await fetch(url(path), {
+      signal,
+      headers: { accept: 'application/json' },
+      // Sends the session cookie. Required for anything reader-specific.
+      credentials: 'include',
+    });
   } catch (error) {
     if ((error as Error).name === 'AbortError') throw error;
     throw new Error(
@@ -85,16 +98,33 @@ export interface CompanionStatus {
   job: JobStatus | null;
 }
 
-async function post<T>(path: string): Promise<T> {
+async function send<T>(method: string, path: string, payload?: unknown): Promise<T> {
   const response = await fetch(url(path), {
-    method: 'POST',
-    headers: { accept: 'application/json' },
+    method,
+    headers: {
+      accept: 'application/json',
+      ...(payload === undefined ? {} : { 'content-type': 'application/json' }),
+    },
+    credentials: 'include',
+    ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
   });
+
+  if (response.status === 204) return undefined as T;
+
   const body = (await response.json().catch(() => ({}))) as T & { error?: string };
   if (!response.ok && response.status !== 202) {
+    if (response.status === 401) throw new UnauthorizedError(body.error ?? 'Sign in to do that.');
     throw new Error(body.error ?? `Request failed (${response.status})`);
   }
   return body;
+}
+
+/** Thrown when an action needs a signed-in reader. */
+export class UnauthorizedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'UnauthorizedError';
+  }
 }
 
 export const api = {
@@ -116,7 +146,28 @@ export const api = {
     ),
 
   startCompanion: (bookId: string, chapter: number, translation = 'web') =>
-    post<CompanionStatus>(
+    send<CompanionStatus>(
+      'POST',
       `/api/companions/${bookId}/${chapter}/generate?translation=${translation}`,
     ),
+
+  authConfig: (signal?: AbortSignal) =>
+    request<{ enabled: boolean; googleClientId: string | null }>('/api/auth/config', signal),
+
+  me: (signal?: AbortSignal) => request<{ user: User | null }>('/api/auth/me', signal),
+
+  signInWithGoogle: (credential: string) =>
+    send<{ user: User }>('POST', '/api/auth/google', { credential }),
+
+  signOut: () => send<{ user: null }>('POST', '/api/auth/signout'),
+
+  listSaved: (signal?: AbortSignal) =>
+    request<{ saved: SavedVerse[] }>('/api/saved', signal),
+
+  saveVerse: (input: SaveVerseInput) => send<{ saved: SavedVerse }>('POST', '/api/saved', input),
+
+  updateNote: (id: string, note: string) =>
+    send<{ saved: SavedVerse }>('PATCH', `/api/saved/${id}`, { note }),
+
+  removeSaved: (id: string) => send<void>('DELETE', `/api/saved/${id}`),
 };

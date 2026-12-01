@@ -10,13 +10,16 @@
     "generate": "tsx src/cli/generate.ts",
     "push:scripture": "tsx src/cli/pushScripture.ts",
     "db:check": "tsx src/cli/dbCheck.ts",
-    "openai:check": "tsx src/cli/openaiCheck.ts"
+    "openai:check": "tsx src/cli/openaiCheck.ts",
+    "style-eval": "tsx src/cli/styleEval/main.ts"
   },
   "dependencies": {
     "@bible/shared": "*",
+    "@fastify/cookie": "^11.1.2",
     "@fastify/cors": "^11.0.1",
     "dotenv": "^17.2.1",
     "fastify": "^5.4.0",
+    "google-auth-library": "^11.0.0",
     "mongodb": "^7.5.0",
     "openai": "^6.2.0",
     "tsx": "^4.19.2",

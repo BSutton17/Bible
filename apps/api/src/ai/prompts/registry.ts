@@ -2,8 +2,11 @@ import { createHash } from 'node:crypto';
 
 import { DEVELOPER_PROMPT_V1 } from './developer.v1.js';
 import { EXEMPLARS_V1 } from './exemplars.v1.js';
+import { EXEMPLARS_V2 } from './exemplars.v2.js';
 import { OUTPUT_CONTRACT_V1 } from './outputContract.v1.js';
+import { OUTPUT_CONTRACT_V2 } from './outputContract.v2.js';
 import { STYLE_GUIDE_V1 } from './styleGuide.v1.js';
+import { STYLE_GUIDE_V2 } from './styleGuide.v2.js';
 import { SYSTEM_PROMPT_V1 } from './system.v1.js';
 
 /**
@@ -91,8 +94,68 @@ export const PROMPT_VERSIONS: Readonly<Record<string, PromptVersion>> = {
         'and short-paragraph shape. Both are measured as warnings.',
     ],
   },
+  v2: {
+    label: 'v2',
+    systemPrompt: SYSTEM_PROMPT_V1,
+    developerPrompt: DEVELOPER_PROMPT_V1,
+    styleGuide: STYLE_GUIDE_V2,
+    exemplars: EXEMPLARS_V2,
+    outputContract: OUTPUT_CONTRACT_V2,
+    changelog: [
+      'Branched from v1. System prompt, developer prompt, and output contract ' +
+        'are unchanged. The style guide keeps v1 verbatim and adds a NARRATION ' +
+        'VOICE section modelled on animated-history narration: personalities ' +
+        'built from what the text shows, a narrator who reacts in real time, ' +
+        'timing through line breaks, fast zoom-outs for context, plant-and-' +
+        'payoff, and a hard tonal drop where humor stops entirely. The reference ' +
+        'is named only in a source comment; the prompt describes techniques and ' +
+        'forbids borrowing any real narrator\'s lines. Exemplars replaced ' +
+        '(not supplemented) with Jonah 1, Genesis 27:18-38, and Genesis 5:18-32 ' +
+        'written in the new voice, because the model averages whatever examples ' +
+        'it sees. Also fixes the v1 exemplar misquote of Genesis 3:15 by no ' +
+        'longer using it.',
+      'Reference style now named in the prompt (OverSimplified) after the ' +
+        'technique-only description read too polished; the model already knows ' +
+        'the style and imitates it better from the name. Reuse of the channel\'s ' +
+        'actual lines and catchphrases stays forbidden, and no transcripts are ' +
+        'included. Added "tell it through the characters" as the lead technique, ' +
+        'and banned justified signposts ("Quick bit of background, because...") ' +
+        'in both the guide and the exemplars.',
+      'Narration voice rewritten from a close reading of eleven supplied ' +
+        'transcripts (sponsor segments excluded), weighted toward the Punic ' +
+        'Wars series as the nearest in period to the Bible. Diagnosis: the ' +
+        'source is built on a narrate / dramatize / land unit — fact, short ' +
+        'comic scene where people say their motives aloud, flat landing — and ' +
+        'the previous draft was almost all narrator. The guide now documents ' +
+        'that unit plus sentence mechanics, scene types, chapter structure, ' +
+        'pacing, the tonal drop, an explicit list of source habits that do not ' +
+        'carry over, and a self-check, each with original Scripture examples. ' +
+        'Exemplars rebuilt around the unit. No transcript text is included.',
+      'Tuned with the style-eval harness (cli/styleEval): 7 transcripts for ' +
+        'training, 4 held out. Round 1 fixed the register (contractions, ' +
+        'characters who exclaim, build-then-punch rhythm, decisions acted out, ' +
+        'dialogue with attitude, no explained jokes); rounds 2-3 added scrappier ' +
+        'scenes, entry sketches, forward-leaning endings, hardship-vs-grief, and ' +
+        '"the landing adds, never restates". A round-4 Exodus 5 exemplar made ' +
+        'scores worse and was reverted. Held-out score 6.33 -> 6.89 / 10, with ' +
+        'nearly all of the transferable gain coming from round 1.',
+      'Output contract forked to v2. The first full-pipeline Jonah 1 under v2 ' +
+        'showed the v1 contract VOICE section (read last, so it wins) pulling ' +
+        'against the tuned voice: an explained landing, and a verse quoted then ' +
+        'replayed as modern dialogue. v2 replaces only that section — deferring ' +
+        'to NARRATION VOICE, keeping the humor-stops override and banned ' +
+        'constructions, adding quote-or-dramatize-never-both and the-landing-adds. ' +
+        'Every machine-format rule is carried over byte for byte. A humor ' +
+        'punch-up pass was trialled and dropped: it changed almost nothing at ' +
+        'any price point.',
+    ],
+  },
 };
 
+/**
+ * Switching this invalidates every cached companion (the fingerprint changes),
+ * so compare first: `npm run generate -- "Jonah 1" --prompt v2`.
+ */
 export const ACTIVE_PROMPT_VERSION = 'v1';
 
 export function getPromptVersion(label: string = ACTIVE_PROMPT_VERSION): PromptVersion {
