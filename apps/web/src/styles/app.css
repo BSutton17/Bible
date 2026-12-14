@@ -1093,3 +1093,52 @@
     padding: var(--space-6) var(--space-4) var(--space-16);
   }
 }
+
+/* Sideways phones: the bar's three rows of controls ate 100px of a ~400px
+   screen. There's room for them on one row, so keep them there. */
+@media (max-width: 60rem) and (orientation: landscape) and (max-height: 32rem) {
+  .reader__bar {
+    flex-wrap: nowrap;
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .reader__steps {
+    order: 0;
+    width: auto;
+    margin-left: auto;
+  }
+
+  .pane {
+    padding-top: var(--space-4);
+  }
+}
+
+/* iPhone Duo, unfolded and held sideways: a two-page spread. Companion on the
+   left page, Scripture on the right, the split on the crease — so both panes
+   come back (no switch), as on a wide screen. html[data-duo] is set by duo.ts. */
+html[data-duo='unfolded'][data-duo-orient='landscape'] .reader__panes {
+  grid-template-columns: var(--duo-hinge-x, 50%) 1fr;
+}
+
+html[data-duo='unfolded'][data-duo-orient='landscape'] .reader__panes--companion .reader__pane--scripture,
+html[data-duo='unfolded'][data-duo-orient='landscape'] .reader__panes--scripture .reader__pane--companion {
+  display: block;
+}
+
+html[data-duo='unfolded'][data-duo-orient='landscape'] .reader__pane--companion {
+  border-right: 1px solid var(--color-border);
+}
+
+html[data-duo='unfolded'][data-duo-orient='landscape'] .switch {
+  display: none;
+}
+
+html[data-duo='unfolded'][data-duo-orient='landscape'] .reader__bar {
+  flex-wrap: nowrap;
+}
+
+html[data-duo='unfolded'][data-duo-orient='landscape'] .reader__steps {
+  order: 0;
+  width: auto;
+  margin-left: auto;
+}
